@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LUXE | Minimal Luxury Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: '#D4AF37'
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: white;
+            color: black;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hero Animations */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-fade-up {
+            animation: fadeUp 1s ease-out forwards;
+            opacity: 0;
+        }
+
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-800 { animation-delay: 0.8s; }
+
+        @keyframes bounce-small {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(10px); }
+        }
+        .animate-bounce-small {
+            animation: bounce-small 1.5s infinite;
+        }
+
+        /* Product Card Hover */
+        .product-img-hover {
+            opacity: 0;
+            transition: opacity 0.7s ease-in-out;
+        }
+        .product-card:hover .product-img-main {
+            opacity: 0;
+        }
+        .product-card:hover .product-img-hover {
+            opacity: 1;
+        }
+        
+        .product-actions {
+            transform: translateY(16px);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .product-card:hover .product-actions {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Cart Drawer */
+        #cart-drawer {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        #cart-drawer.open {
+            transform: translateX(0);
+        }
+        #cart-overlay {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+        }
+        #cart-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 bg-transparent py-6">
+        <div class="container mx-auto px-4 md:px-8 flex items-center justify-between">
+            <a href="#" class="text-2xl font-bold tracking-widest uppercase">L U X E</a>
+            
+            <nav class="hidden md:flex space-x-8">
+                <a href="#men" class="text-sm font-medium hover:text-gold transition-colors text-white mix-blend-difference nav-link">Men</a>
+                <a href="#women" class="text-sm font-medium hover:text-gold transition-colors text-white mix-blend-difference nav-link">Women</a>
+                <a href="#offers" class="text-sm font-medium hover:text-gold transition-colors text-white mix-blend-difference nav-link">Offers</a>
+            </nav>
+
+            <div class="flex items-center space-x-5 text-white mix-blend-difference nav-icons">
+                <button class="hover:text-gold transition-colors hidden md:block">
+                    <i data-lucide="search" class="w-5 h-5"></i>
+                </button>
+                <button class="hover:text-gold transition-colors hidden md:block">
+                    <i data-lucide="user" class="w-5 h-5"></i>
+                </button>
+                <button onclick="toggleCart()" class="hover:text-gold transition-colors relative">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-black text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+                <button class="md:hidden hover:text-gold transition-colors" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100 absolute w-full left-0 top-full">
+            <div class="flex flex-col py-4 px-4 space-y-4">
+                <a href="#men" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="text-lg font-medium border-b border-gray-100 pb-2 text-black">Men</a>
+                <a href="#women" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="text-lg font-medium border-b border-gray-100 pb-2 text-black">Women</a>
+                <a href="#offers" onclick="document.getElementById('mobile-menu').classList.add('hidden')" class="text-lg font-medium border-b border-gray-100 pb-2 text-black">Offers</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1">
+        <!-- Hero -->
+        <div class="relative h-screen w-full overflow-hidden bg-black">
+            <div class="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-60" style="background-image: url('./public/images/products/17.jpeg')">
+                <div class="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/80"></div>
+            </div>
+
+            <div class="relative z-10 h-full flex flex-col items-center justify-center text-center px-4">
+                <p class="text-gold tracking-[0.3em] text-sm uppercase font-semibold mb-4 animate-fade-up delay-200">
+                    New Collection 2026
+                </p>
+                <h1 class="text-white text-5xl md:text-7xl font-bold uppercase tracking-tight mb-8 max-w-4xl animate-fade-up delay-400">
+                    Discover the Latest in High Fashion
+                </h1>
+                <div class="animate-fade-up delay-800">
+                    <a href="#offers" class="inline-block bg-white text-black px-10 py-4 font-semibold uppercase tracking-widest hover:bg-gold hover:text-white transition-all duration-300">
+                        Shop Now
+                    </a>
+                </div>
+            </div>
+
+            <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center animate-fade-up" style="animation-delay: 1.5s;">
+                <span class="text-white/70 text-xs tracking-widest uppercase mb-2">Scroll</span>
+                <div class="w-[1px] h-12 bg-white/50 animate-bounce-small"></div>
+            </div>
+        </div>
+
+        <!-- Men Section -->
+        <section id="men" class="py-24 px-4 md:px-8 container mx-auto">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-gray-200 pb-4">
+                <div>
+                    <h2 class="text-4xl font-bold uppercase tracking-tight mb-2">Men's Edit</h2>
+                    <p class="text-gray-500">Discover the new standard in menswear.</p>
+                </div>
+                <a href="#" class="text-sm font-semibold uppercase tracking-widest border-b border-black pb-1 hover:text-gold hover:border-gold transition-all mt-4 md:mt-0">
+                    View All Men
+                </a>
+            </div>
+            <div id="men-products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+                <!-- Products injected via JS -->
+            </div>
+        </section>
+
+        <!-- Women Section -->
+        <section id="women" class="bg-[#f8f8f8] py-24">
+            <div class="container mx-auto px-4 md:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-12 border-b border-gray-300 pb-4">
+                    <div>
+                        <h2 class="text-4xl font-bold uppercase tracking-tight mb-2">Women's Collection</h2>
+                        <p class="text-gray-500">Elegance in every thread.</p>
+                    </div>
+                    <a href="#" class="text-sm font-semibold uppercase tracking-widest border-b border-black pb-1 hover:text-gold hover:border-gold transition-all mt-4 md:mt-0">
+                        View All Women
+                    </a>
+                </div>
+                <div id="women-products" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
+                    <!-- Products injected via JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Offers -->
+        <section id="offers" class="py-24 px-4 md:px-8 container mx-auto">
+            <div class="relative w-full h-[60vh] bg-black overflow-hidden flex items-center justify-center">
+                <img src="./public/images/products/12.jpeg" alt="Special Offers" class="absolute inset-0 w-full h-full object-cover opacity-50" />
+                <div class="relative z-10 text-center text-white p-8 max-w-2xl">
+                    <h3 class="text-gold tracking-[0.2em] text-sm uppercase font-semibold mb-4">Limited Time</h3>
+                    <h2 class="text-5xl font-bold uppercase tracking-tight mb-6">Mid-Season Sale</h2>
+                    <p class="text-gray-300 mb-8 text-lg">Up to 40% off selected luxury items. Upgrade your wardrobe today.</p>
+                    <a href="#offers" class="inline-block bg-gold text-white px-8 py-3 font-semibold uppercase tracking-widest hover:bg-white hover:text-black transition-all duration-300">
+                        Discover Offers
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#111111] text-white pt-16 pb-8">
+        <div class="container mx-auto px-4 md:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <h3 class="text-2xl font-bold tracking-widest uppercase mb-6">L U X E</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">
+                        Discover the latest fashion trends and exclusive collections from the world's top luxury brands.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-lg">Shop</h4>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li><a href="#men" class="hover:text-white transition-colors">Men's Collection</a></li>
+                        <li><a href="#women" class="hover:text-white transition-colors">Women's Collection</a></li>
+                        <li><a href="#offers" class="hover:text-white transition-colors">Special Offers</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-lg">Help & Support</h4>
+                    <ul class="space-y-3 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-white transition-colors">FAQ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Shipping & Returns</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Track Order</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact Us</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-lg">Newsletter</h4>
+                    <p class="text-gray-400 text-sm mb-4">Subscribe to receive updates, access to exclusive deals, and more.</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Enter your email" class="bg-transparent border border-gray-600 px-4 py-2 w-full focus:outline-none focus:border-white text-sm" />
+                        <button class="bg-white text-black px-4 py-2 font-medium hover:bg-gray-200 transition-colors">
+                            Subscribe
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 flex flex-col md:flex-row justify-between items-center text-gray-500 text-xs">
+                <p>&copy; 2026 LUXE. All rights reserved.</p>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-white transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Overlay & Drawer -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-[60]" onclick="toggleCart()"></div>
+    <div id="cart-drawer" class="fixed top-0 right-0 h-full w-full sm:w-[400px] bg-white z-[70] shadow-2xl flex flex-col">
+        <div class="flex items-center justify-between p-6 border-b border-gray-100">
+            <h2 class="text-xl font-bold uppercase tracking-widest">Your Cart</h2>
+            <button onclick="toggleCart()" class="hover:text-gold transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 flex flex-col gap-6">
+            <p class="text-center text-gray-500 mt-10" id="empty-cart-msg">Your cart is empty.</p>
+        </div>
+        <div class="border-t border-gray-100 p-6 bg-gray-50">
+            <div class="flex justify-between items-center mb-6">
+                <span class="font-medium uppercase tracking-wider text-sm">Subtotal</span>
+                <span class="font-bold text-xl" id="cart-total">$0</span>
+            </div>
+            <button class="w-full bg-black text-white py-4 font-semibold uppercase tracking-widest hover:bg-gold transition-colors" onclick="alert('Checkout not implemented in static version')">
+                Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Script -->
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const navIcons = document.querySelector('.nav-icons');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.remove('bg-transparent', 'py-6');
+                navbar.classList.add('bg-white', 'shadow-md', 'py-4');
+                navLinks.forEach(l => l.classList.remove('text-white', 'mix-blend-difference'));
+                navLinks.forEach(l => l.classList.add('text-black'));
+                navIcons.classList.remove('text-white', 'mix-blend-difference');
+                navIcons.classList.add('text-black');
+            } else {
+                navbar.classList.add('bg-transparent', 'py-6');
+                navbar.classList.remove('bg-white', 'shadow-md', 'py-4');
+                navLinks.forEach(l => l.classList.add('text-white', 'mix-blend-difference'));
+                navLinks.forEach(l => l.classList.remove('text-black'));
+                navIcons.classList.add('text-white', 'mix-blend-difference');
+                navIcons.classList.remove('text-black');
+            }
+        });
+
+        // Data
+        const products = [
+            { id: "1", name: "Classic Minimalist Suit", price: 250, oldPrice: 300, discount: 16, rating: 4.8, category: "men", images: ["./public/images/products/1.jpeg", "./public/images/products/2.jpeg"] },
+            { id: "2", name: "Elegant Evening Dress", price: 320, rating: 4.9, category: "women", images: ["./public/images/products/3.jpeg", "./public/images/products/4.jpeg"] },
+            { id: "3", name: "Casual Luxury Jacket", price: 150, oldPrice: 200, discount: 25, rating: 4.5, category: "men", images: ["./public/images/products/5.jpeg", "./public/images/products/6.jpeg"] },
+            { id: "4", name: "Summer Silk Blouse", price: 110, rating: 4.7, category: "women", images: ["./public/images/products/7.jpeg", "./public/images/products/8.jpeg"] },
+            { id: "5", name: "Urban Style Coat", price: 190, oldPrice: 220, discount: 13, rating: 4.6, category: "men", images: ["./public/images/products/9.jpeg", "./public/images/products/10.jpeg"] },
+            { id: "6", name: "Chic Office Wear", price: 140, rating: 4.4, category: "women", images: ["./public/images/products/11.jpeg", "./public/images/products/12.jpeg"] },
+            { id: "7", name: "Premium Leather Jacket", price: 450, oldPrice: 500, discount: 10, rating: 5.0, category: "men", images: ["./public/images/products/13.jpeg", "./public/images/products/14.jpeg"] },
+            { id: "8", name: "Designer Handbag", price: 600, rating: 4.9, category: "women", images: ["./public/images/products/15.jpeg", "./public/images/products/16.jpeg"] }
+        ];
+
+        let cart = [];
+
+        function renderStars(rating) {
+            let stars = '';
+            for (let i = 0; i < 5; i++) {
+                stars += `<i data-lucide="star" class="w-3 h-3 ${i < Math.floor(rating) ? 'fill-current' : ''}"></i>`;
+            }
+            return stars;
+        }
+
+        function createProductCard(product) {
+            return `
+                <div class="product-card group relative flex flex-col cursor-pointer">
+                    <div class="block relative w-full aspect-[3/4] bg-gray-100 overflow-hidden rounded-sm">
+                        <img src="${product.images[0]}" alt="${product.name}" class="product-img-main absolute inset-0 w-full h-full object-cover transition-opacity duration-700 ease-in-out" />
+                        ${product.images[1] ? `<img src="${product.images[1]}" alt="${product.name} alt" class="product-img-hover absolute inset-0 w-full h-full object-cover" />` : ''}
+                        
+                        ${product.discount ? `<div class="absolute top-4 left-4 bg-black text-white text-xs px-2 py-1 uppercase font-semibold">-${product.discount}%</div>` : ''}
+                        
+                        <div class="product-actions absolute bottom-4 left-0 w-full px-4 flex justify-between gap-2">
+                            <button onclick="addToCart('${product.id}')" class="flex-1 bg-white/90 backdrop-blur-sm text-black py-3 font-semibold text-sm hover:bg-black hover:text-white transition-colors flex items-center justify-center gap-2 rounded-sm">
+                                <i data-lucide="shopping-bag" class="w-4 h-4"></i> Add to Cart
+                            </button>
+                            <button class="w-12 h-[44px] bg-white/90 backdrop-blur-sm text-black hover:bg-black hover:text-white transition-colors flex items-center justify-center rounded-sm">
+                                <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex flex-col space-y-1">
+                        <h3 class="text-sm font-medium text-gray-900 group-hover:text-gold transition-colors">${product.name}</h3>
+                        <div class="flex items-center space-x-1">
+                            <div class="flex text-gold">${renderStars(product.rating)}</div>
+                            <span class="text-xs text-gray-500">(${product.rating})</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <span class="text-md font-semibold">$${product.price}</span>
+                            ${product.oldPrice ? `<span class="text-sm text-gray-400 line-through">$${product.oldPrice}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const menProducts = products.filter(p => p.category === 'men').slice(0, 4);
+        const womenProducts = products.filter(p => p.category === 'women').slice(0, 4);
+
+        document.getElementById('men-products').innerHTML = menProducts.map(createProductCard).join('');
+        document.getElementById('women-products').innerHTML = womenProducts.map(createProductCard).join('');
+        
+        lucide.createIcons();
+
+        // Cart Logic
+        function toggleCart() {
+            document.getElementById('cart-drawer').classList.toggle('open');
+            document.getElementById('cart-overlay').classList.toggle('open');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existing = cart.find(item => item.product.id === productId);
+            if (existing) {
+                existing.quantity += 1;
+            } else {
+                cart.push({ product, quantity: 1 });
+            }
+            updateCartUI();
+            
+            // Open cart drawer
+            if (!document.getElementById('cart-drawer').classList.contains('open')) {
+                toggleCart();
+            }
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.product.id !== productId);
+            updateCartUI();
+        }
+
+        function updateCartQuantity(productId, delta) {
+            const item = cart.find(item => item.product.id === productId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCartUI();
+                }
+            }
+        }
+
+        function updateCartUI() {
+            const count = cart.reduce((acc, item) => acc + item.quantity, 0);
+            const total = cart.reduce((acc, item) => acc + (item.product.price * item.quantity), 0);
+            
+            const badge = document.getElementById('cart-count');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+            
+            document.getElementById('cart-total').textContent = '$' + total;
+            
+            const itemsContainer = document.getElementById('cart-items');
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '<p class="text-center text-gray-500 mt-10" id="empty-cart-msg">Your cart is empty.</p>';
+            } else {
+                itemsContainer.innerHTML = cart.map(item => `
+                    <div class="flex gap-4 bg-white">
+                        <div class="w-24 h-32 relative bg-gray-100 flex-shrink-0">
+                            <img src="${item.product.images[0]}" alt="${item.product.name}" class="w-full h-full object-cover" />
+                        </div>
+                        <div class="flex-1 flex flex-col justify-between py-1">
+                            <div>
+                                <div class="flex justify-between items-start">
+                                    <h3 class="text-sm font-medium text-gray-900 line-clamp-2">${item.product.name}</h3>
+                                    <button onclick="removeFromCart('${item.product.id}')" class="text-gray-400 hover:text-black">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <p class="text-gray-500 text-xs mt-1">$${item.product.price}</p>
+                            </div>
+                            <div class="flex justify-between items-center mt-2">
+                                <div class="flex items-center border border-gray-200 rounded-sm">
+                                    <button onclick="updateCartQuantity('${item.product.id}', -1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-50">-</button>
+                                    <span class="w-8 text-center text-sm font-medium">${item.quantity}</span>
+                                    <button onclick="updateCartQuantity('${item.product.id}', 1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:text-black hover:bg-gray-50">+</button>
+                                </div>
+                                <span class="font-semibold text-sm">$${item.product.price * item.quantity}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                lucide.createIcons();
+            }
+        }
+    </script>
+</body>
+</html>
